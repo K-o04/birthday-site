@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Vishakha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg:#0b0c10;
+  --text:#eaeaea;
+  --muted:#9b9b9b;
+  --accent:#b88cff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden
+}
+.glow{
+  position:fixed;
+  inset:-40%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(184,140,255,.12), transparent 40%),
+    radial-gradient(circle at 70% 60%, rgba(255,120,180,.08), transparent 45%);
+  animation:drift 18s linear infinite
+}
+@keyframes drift{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(-6%,-4%)}
+  100%{transform:translate(0,0)}
+}
+.hero{
+  height:100vh;
+  display:grid;
+  place-items:center;
+  padding:2rem;
+  position:relative;
+  z-index:2
+}
+.content{max-width:650px}
+.tag{
+  font-size:.75rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--muted)
+}
+h1{
+  font-size:clamp(2.6rem,5vw,4rem);
+  margin:1rem 0;
+  line-height:1.15
+}
+h1 strong{color:var(--accent)}
+.message{
+  font-size:1.05rem;
+  line-height:1.8;
+  color:var(--muted);
+  margin-bottom:2.5rem
+}
+button{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.2);
+  color:var(--text);
+  padding:.7rem 1.6rem;
+  border-radius:999px;
+  cursor:pointer;
+  transition:.3s
+}
+button:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+  transform:translateY(-2px)
+}
+.reveal{
+  opacity:0;
+  transform:translateY(18px);
+  animation:reveal 1s ease forwards
+}
+.delay-1{animation-delay:.2s}
+.delay-2{animation-delay:.4s}
+.delay-3{animation-delay:.6s}
+@keyframes reveal{
+  to{opacity:1;transform:translateY(0)}
+}
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+<canvas id="particles"></canvas>
+
+<main class="hero">
+  <section class="content">
+    <span class="tag reveal">A moment, just for you</span>
+
+    <h1 class="reveal delay-1">
+      Happy Birthday<br>
+      <strong>Vishakha</strong>
+    </h1>
+
+    <p class="message reveal delay-2">
+      Not everything meaningful has to be loud.
+      Some presence is felt quietly — and stays longer.
+    </p>
+
+    <button id="audioBtn" class="reveal delay-3">
+      Play sound
+    </button>
+  </section>
+</main>
+
+<audio id="audio" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_9b59d40f5a.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const audio=document.getElementById("audio");
+const btn=document.getElementById("audioBtn");
+let playing=false;
+btn.onclick=()=>{
+  playing?audio.pause():audio.play();
+  btn.textContent=playing?"Play sound":"Pause sound";
+  playing=!playing;
+};
+
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+const particles=Array.from({length:120},()=>({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  r:Math.random()*1.6+.4,
+  v:Math.random()*.3+.1
+}));
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,.5)";
+    ctx.fill();
+    p.y-=p.v;
+    if(p.y<0)p.y=canvas.height;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
